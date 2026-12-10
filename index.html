@@ -75,15 +75,20 @@
   </section>
 
   <section class="panel results" aria-live="polite">
-    <p class="section-title">Calculation results</p>
-    <div class="result"><span>Final trade quantity</span><span class="value primary" id="qty">—</span></div>
-    <div class="result"><span>Quantity allowed by risk</span><span class="value" id="riskQty">—</span></div>
-    <div class="result"><span>Quantity allowed by margin</span><span class="value" id="marginQty">—</span></div>
-    <div class="result"><span>Estimated loss at stop-loss</span><span class="value" id="loss">₹0.00</span></div>
-    <div class="result"><span>Risk per share</span><span class="value" id="perShare">₹0.00</span></div>
-    <div class="result"><span>Total trade value</span><span class="value" id="tradeValue">₹0.00</span></div>
-    <div class="result"><span>Estimated margin required</span><span class="value" id="margin">₹0.00</span></div>
-    <div class="result"><span>Unused risk budget</span><span class="value" id="unused">₹0.00</span></div>
+    <p class="section-title">Compare both position sizes</p>
+    <div class="result"><span>Risk-based quantity</span><span class="value primary" id="riskQty">—</span></div>
+    <div class="result"><span>Risk-based estimated loss</span><span class="value" id="riskLoss">₹0.00</span></div>
+    <div class="result"><span>Margin for risk-based quantity</span><span class="value" id="riskMargin">₹0.00</span></div>
+    <div class="result"><span>Trade value (risk-based)</span><span class="value" id="riskTradeValue">₹0.00</span></div>
+    <div style="height:1px;background:#e2e8f0;margin:14px 0"></div>
+    <div class="result"><span>Maximum margin-based quantity</span><span class="value primary" id="marginQty">—</span></div>
+    <div class="result"><span>Estimated loss at that quantity</span><span class="value" id="marginLoss">₹0.00</span></div>
+    <div class="result"><span>Risk as % of capital</span><span class="value" id="marginRiskPct">—</span></div>
+    <div class="result"><span>Trade value (margin-based)</span><span class="value" id="marginTradeValue">₹0.00</span></div>
+    <div class="result"><span>Estimated margin required</span><span class="value" id="marginRequired">₹0.00</span></div>
+    <div style="height:1px;background:#e2e8f0;margin:14px 0"></div>
+    <div class="result"><span>Risk-controlled quantity to consider</span><span class="value primary" id="finalQty">—</span></div>
+    <p class="note" style="margin-bottom:0">The risk-based and maximum margin-based quantities are shown separately for comparison. The risk-controlled quantity is the lower of the two.</p>
   </section>
 
   <button class="install" id="installBtn" type="button">Install app</button>
