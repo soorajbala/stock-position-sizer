@@ -1,100 +1,86 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#047857">
-  <meta name="description" content="Offline stock position sizing calculator using risk, stop-loss and leverage.">
-  <link rel="manifest" href="manifest.webmanifest">
-  <link rel="icon" href="icons/icon-192.png">
-  <link rel="apple-touch-icon" href="icons/icon-192.png">
-  <title>Stock Position Sizer</title>
-  <style>
-    :root { color-scheme: light; --green:#047857; --ink:#142033; --muted:#64748b; --line:#e2e8f0; }
-    * { box-sizing:border-box; }
-    body { margin:0; padding: max(18px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom));
-      background:#f3f6fa; color:var(--ink); font-family:system-ui,-apple-system,"Segoe UI",sans-serif; }
-    main { max-width:520px; margin:0 auto; }
-    header { display:flex; align-items:center; gap:12px; margin:4px 0 20px; }
-    .logo { width:48px;height:48px;border-radius:14px;background:var(--green);display:grid;place-items:center;color:white;font-size:25px;font-weight:800; }
-    h1 { font-size:21px; margin:0; letter-spacing:-.4px; }
-    .subtitle { margin:3px 0 0; color:var(--muted); font-size:12px; }
-    .panel { background:white; border:1px solid var(--line); border-radius:16px; padding:16px; box-shadow:0 4px 18px #0f172a08; }
-    .fields { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
-    .field { min-width:0; }
-    label { display:block; margin:0 0 6px; font-size:12px; font-weight:650; color:#475569; }
-    input { width:100%; min-height:46px; padding:10px 11px; border:1px solid #cbd5e1; border-radius:10px; background:#fff; font-size:16px; color:var(--ink); }
-    input:focus { outline:2px solid #a7f3d0; border-color:var(--green); }
-    .full { margin-top:13px; }
-    .results { margin-top:16px; }
-    .result { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:11px 0; border-bottom:1px solid #eef2f7; font-size:13px; }
-    .result:last-child { border-bottom:0; }
-    .value { text-align:right; font-weight:750; font-variant-numeric:tabular-nums; }
-    .primary { color:var(--green); font-size:19px; }
-    .section-title { margin:0 0 4px; font-size:14px; font-weight:750; }
-    .error { display:none; padding:10px 12px; border-radius:9px; margin-top:12px; background:#fef2f2; color:#b91c1c; font-size:12px; line-height:1.45; }
-    .warning { display:none; padding:10px 12px; border-radius:9px; margin-top:12px; background:#fff7ed; color:#9a3412; font-size:12px; line-height:1.45; }
-    .note { color:var(--muted); font-size:11px; line-height:1.5; margin:14px 2px 0; }
-    .install { display:none; width:100%; margin-top:14px; padding:13px; border:0; border-radius:11px; background:var(--green); color:white; font-size:14px; font-weight:700; }
-    footer { text-align:center; color:#94a3b8; font-size:10px; padding:18px 0 4px; }
-    @media (max-width:360px) { .fields { gap:9px; } .panel { padding:13px; } }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#047857">
+<meta name="description" content="Delivery and intraday stock position sizing, risk and estimated charges calculator.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>Stock Position Sizer Pro</title>
+<style>
+:root{color-scheme:light;--green:#047857;--ink:#142033;--muted:#64748b;--line:#e2e8f0;--bg:#f3f6fa}
+*{box-sizing:border-box}body{margin:0;padding:max(16px,env(safe-area-inset-top)) 13px max(24px,env(safe-area-inset-bottom));background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:650px;margin:0 auto}header{display:flex;align-items:center;gap:12px;margin:4px 0 16px}.logo{width:46px;height:46px;border-radius:14px;background:var(--green);display:grid;place-items:center;color:#fff;font-size:25px;font-weight:800}h1{font-size:21px;margin:0}.subtitle{margin:3px 0 0;color:var(--muted);font-size:12px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:15px;margin:12px 0;box-shadow:0 4px 18px #0f172a08}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tab{border:1px solid var(--line);border-radius:11px;padding:12px;background:#f8fafc;color:var(--ink);font-weight:750;font-size:14px}.tab[aria-selected=true]{background:#d1fae5;border-color:#6ee7b7;color:#065f46}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:11px}.field{min-width:0}.field.full{grid-column:1/-1}label{display:block;margin:0 0 5px;font-size:12px;font-weight:700;color:#475569}
+input,select{width:100%;min-height:44px;padding:9px 10px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;font:inherit;font-size:15px;color:var(--ink)}input:focus,select:focus{outline:2px solid #a7f3d0;border-color:var(--green)}
+.hint{font-size:10px;color:#64748b;line-height:1.4;margin:4px 1px 0}.seg{display:flex;gap:7px}.seg label{flex:1;margin:0}.seg input{position:absolute;opacity:0;width:1px;height:1px}.seg span{display:block;text-align:center;border:1px solid var(--line);border-radius:9px;padding:10px 5px;font-size:12px;background:#f8fafc}.seg input:checked+span{background:#d1fae5;border-color:#6ee7b7;color:#065f46;font-weight:750}
+.section-title{font-size:14px;font-weight:800;margin:0 0 10px}.result{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:9px 0;border-bottom:1px solid #eef2f7;font-size:12px}.result:last-child{border-bottom:0}.value{text-align:right;font-weight:750;font-variant-numeric:tabular-nums}.primary{color:var(--green);font-size:19px}.subhead{font-size:11px;color:#64748b;font-weight:800;text-transform:uppercase;letter-spacing:.04em;margin:14px 0 4px}
+.error,.warning,.info{display:none;padding:10px 12px;border-radius:9px;margin-top:11px;font-size:12px;line-height:1.45}.error{background:#fef2f2;color:#b91c1c}.warning{background:#fff7ed;color:#9a3412}.info{display:block;background:#eff6ff;color:#1e40af}
+.note{color:var(--muted);font-size:10px;line-height:1.5;margin:12px 2px 0}.install{display:none;width:100%;margin-top:12px;padding:13px;border:0;border-radius:11px;background:var(--green);color:#fff;font-size:14px;font-weight:700}footer{text-align:center;color:#94a3b8;font-size:10px;padding:16px 0 4px}
+@media(max-width:370px){.fields{gap:8px}.panel{padding:12px}label{font-size:11px}}
+</style>
 </head>
-<body>
-<main>
-  <header>
-    <div class="logo" aria-hidden="true">↗</div>
-    <div><h1>Stock Position Sizer</h1><p class="subtitle">Risk-based quantity &amp; margin calculator</p></div>
-  </header>
-
-  <section class="panel" aria-label="Calculator inputs">
-    <div class="fields">
-      <div class="field">
-        <label for="capital">Available capital (₹)</label>
-        <input id="capital" type="number" min="0" step="1000" value="100000" inputmode="decimal">
-      </div>
-      <div class="field">
-        <label for="risk">Risk per trade (%)</label>
-        <input id="risk" type="number" min="0" max="100" step="0.1" value="1" inputmode="decimal">
-      </div>
-      <div class="field">
-        <label for="entry">Entry price (₹)</label>
-        <input id="entry" type="number" min="0" step="0.05" placeholder="224.50" inputmode="decimal">
-      </div>
-      <div class="field">
-        <label for="sl">Stop-loss price (₹)</label>
-        <input id="sl" type="number" min="0" step="0.05" placeholder="220.00" inputmode="decimal">
-      </div>
-    </div>
-    <div class="field full">
-      <label for="leverage">Leverage (e.g. 5 = 5×)</label>
-      <input id="leverage" type="number" min="1" max="100" step="0.5" value="5" inputmode="decimal">
-    </div>
-    <div id="error" class="error" role="alert"></div>
-    <div id="warning" class="warning" role="status"></div>
-  </section>
-
-  <section class="panel results" aria-live="polite">
-    <p class="section-title">Compare both position sizes</p>
-    <div class="result"><span>Risk-based quantity</span><span class="value primary" id="riskQty">—</span></div>
-    <div class="result"><span>Risk-based estimated loss</span><span class="value" id="riskLoss">₹0.00</span></div>
-    <div class="result"><span>Margin for risk-based quantity</span><span class="value" id="riskMargin">₹0.00</span></div>
-    <div class="result"><span>Trade value (risk-based)</span><span class="value" id="riskTradeValue">₹0.00</span></div>
-    <div style="height:1px;background:#e2e8f0;margin:14px 0"></div>
-    <div class="result"><span>Maximum margin-based quantity</span><span class="value primary" id="marginQty">—</span></div>
-    <div class="result"><span>Estimated loss at that quantity</span><span class="value" id="marginLoss">₹0.00</span></div>
-    <div class="result"><span>Risk as % of capital</span><span class="value" id="marginRiskPct">—</span></div>
-    <div class="result"><span>Trade value (margin-based)</span><span class="value" id="marginTradeValue">₹0.00</span></div>
-    <div class="result"><span>Estimated margin required</span><span class="value" id="marginRequired">₹0.00</span></div>
-    <div style="height:1px;background:#e2e8f0;margin:14px 0"></div>
-    <div class="result"><span>Risk-controlled quantity to consider</span><span class="value primary" id="finalQty">—</span></div>
-    <p class="note" style="margin-bottom:0">The risk-based and maximum margin-based quantities are shown separately for comparison. The risk-controlled quantity is the lower of the two.</p>
-  </section>
-
-  <button class="install" id="installBtn" type="button">Install app</button>
-  <p class="note">Estimates assume the stop-loss executes at the entered price. Brokerage, taxes, slippage, gaps, lot sizes and broker-specific margin rules are excluded. Verify actual margin with your broker.</p>
-  <footer>Calculations run on this device. No account or data upload.</footer>
-</main>
-<script src="app.js"></script>
-</body>
-</html>
+<body><main>
+<header><div class="logo" aria-hidden="true">↗</div><div><h1>Stock Position Sizer Pro</h1><p class="subtitle">Plan position size, risk, target and estimated costs</p></div></header>
+<section class="panel"><div class="tabs" role="tablist" aria-label="Trading type">
+<button class="tab" id="deliveryTab" role="tab" aria-selected="true" type="button">Delivery / Positional</button>
+<button class="tab" id="intradayTab" role="tab" aria-selected="false" type="button">Intraday</button></div></section>
+<section class="panel">
+<p class="section-title">Trade setup</p>
+<div class="fields">
+<div class="field"><label for="capital">Available capital (₹) <span title="Your own funds available for this trade.">ⓘ</span></label><input id="capital" type="number" min="1" step="1000" value="100000" inputmode="decimal"></div>
+<div class="field"><label for="risk">Risk per trade (%) ⓘ</label><input id="risk" type="number" min="0.1" max="100" step="0.1" value="1" inputmode="decimal"><p class="hint">Risk budget = capital × risk %.</p></div>
+<div class="field full"><label>Trade direction</label><div class="seg">
+<label><input type="radio" name="direction" value="long" checked><span>Buy → Sell (Long)</span></label>
+<label><input type="radio" name="direction" value="short"><span>Sell → Buy (Short)</span></label></div></div>
+<div class="field"><label for="entry">Entry price (₹)</label><input id="entry" type="number" min="0" step="0.05" placeholder="e.g. 224.50" inputmode="decimal"></div>
+<div class="field"><label for="sl">Stop-loss price (₹) ⓘ</label><input id="sl" type="number" min="0" step="0.05" placeholder="e.g. 220.00" inputmode="decimal"></div>
+<div class="field"><label for="target">Target price (₹)</label><input id="target" type="number" min="0" step="0.05" placeholder="e.g. 235.00" inputmode="decimal"></div>
+<div class="field"><label for="leverage">Leverage (×) ⓘ</label><input id="leverage" type="number" min="1" max="100" step="0.5" value="1" inputmode="decimal"><p class="hint" id="leverageHint">Delivery defaults to 1×.</p></div>
+<div class="field"><label for="slippage">Slippage allowance (₹/share) ⓘ</label><input id="slippage" type="number" min="0" step="0.01" value="0.05" inputmode="decimal"></div>
+<div class="field"><label for="broker">Broker charge preset</label><select id="broker"><option value="zerodha">Zerodha</option><option value="groww">Groww</option><option value="angel">Angel One (editable estimate)</option><option value="upstox">Upstox (editable estimate)</option><option value="dhan">Dhan (editable estimate)</option><option value="fyers">FYERS (editable estimate)</option><option value="custom">Custom / enter rates</option></select></div>
+<div class="field"><label for="exchange">Exchange</label><select id="exchange"><option value="nse">NSE</option><option value="bse">BSE</option></select></div>
+<div class="field"><label for="brokerage">Brokerage per executed order (₹) ⓘ</label><input id="brokerage" type="number" min="0" step="0.01" value="20"></div>
+<div class="field"><label for="brokeragePct">Brokerage % of turnover ⓘ</label><input id="brokeragePct" type="number" min="0" step="0.001" value="0.03"></div>
+<div class="field"><label for="dailyLimit">Daily max loss (% of capital) ⓘ</label><input id="dailyLimit" type="number" min="0" step="0.1" value="3"></div>
+</div>
+<div id="error" class="error" role="alert"></div><div id="warning" class="warning" role="status"></div>
+</section>
+<section class="panel">
+<p class="section-title">Position size comparison</p>
+<div class="result"><span>Risk budget</span><span class="value" id="riskBudget">—</span></div>
+<div class="result"><span>Risk per share incl. slippage</span><span class="value" id="riskPerShare">—</span></div>
+<div class="result"><span>Risk-based quantity</span><span class="value primary" id="riskQty">—</span></div>
+<div class="result"><span>Capital / margin-based quantity</span><span class="value primary" id="marginQty">—</span></div>
+<div class="result"><span>Risk-controlled quantity to consider</span><span class="value primary" id="finalQty">—</span></div>
+<div class="result"><span>Trade value at final quantity</span><span class="value" id="tradeValue">—</span></div>
+<div class="result"><span>Estimated margin / funds required</span><span class="value" id="marginRequired">—</span></div>
+<div class="subhead">At risk-controlled quantity</div>
+<div class="result"><span>Estimated loss at stop-loss (gross)</span><span class="value" id="grossLoss">—</span></div>
+<div class="result"><span>Estimated profit at target (gross)</span><span class="value" id="grossProfit">—</span></div>
+<div class="result"><span>Risk : reward</span><span class="value" id="rr">—</span></div>
+<div class="result"><span>Estimated charges (round trip)</span><span class="value" id="charges">—</span></div>
+<div class="result"><span>Estimated net loss at stop</span><span class="value" id="netLoss">—</span></div>
+<div class="result"><span>Estimated net profit at target</span><span class="value" id="netProfit">—</span></div>
+<div class="result"><span>Net risk : reward</span><span class="value" id="netRR">—</span></div>
+<div class="result"><span>Stop loss as % of capital</span><span class="value" id="riskPctActual">—</span></div>
+</section>
+<section class="panel">
+<p class="section-title">Broker charges — editable assumptions</p>
+<div class="fields">
+<div class="field"><label for="stt">STT (%) ⓘ</label><input id="stt" type="number" min="0" step="0.001" value="0.1"></div>
+<div class="field"><label for="txn">Exchange transaction (%)</label><input id="txn" type="number" min="0" step="0.0001" value="0.00307"></div>
+<div class="field"><label for="sebi">SEBI charge (%)</label><input id="sebi" type="number" min="0" step="0.0001" value="0.0001"></div>
+<div class="field"><label for="stamp">Stamp duty (%)</label><input id="stamp" type="number" min="0" step="0.001" value="0.015"></div>
+<div class="field"><label for="dp">Delivery DP charge per sell (₹) ⓘ</label><input id="dp" type="number" min="0" step="0.01" value="15.34"></div>
+</div>
+<p class="note">Broker presets are starting assumptions, not live broker connections or guaranteed current tariffs. Rates remain editable. DP applies only to delivery sell orders. GST is estimated on brokerage, exchange and SEBI charges. STT/stamp-duty rules differ by segment and side; check your broker's current tariff and contract note.</p>
+</section>
+<button class="install" id="installBtn" type="button">Install app</button>
+<p class="note">Important: A stop order may execute at a different price or not execute during gaps/illiquidity. Charges are estimates, not contract-note totals. Delivery short selling generally needs an eligible borrowing/other permitted arrangement; ordinary delivery is not an unrestricted short-selling facility. Intraday short positions must be closed within broker/exchange rules and square-off deadlines. F&O is not included in this version.</p>
+<footer>Calculations run on this device. No account or trade data is uploaded.</footer>
+</main><script src="app.js"></script></body></html>
